@@ -9,11 +9,13 @@
   body{margin:0;background:#0f172a;color:#f8fafc;display:flex;justify-content:center;min-height:100vh;padding:15px}
   .box{width:100%;max-width:420px;background:#1e293b;border:2px solid #38bdf8;border-radius:16px;padding:20px;display:flex;flex-direction:column;justify-content:space-between}
   h1,h2{margin:0 0 10px;color:#38bdf8;text-align:center}
+  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
   .stats{display:flex;justify-content:space-between;background:#0f172a;padding:10px;border-radius:10px;font-size:13px;margin-bottom:14px}
   .msg{background:#334155;padding:12px;border-radius:10px;font-size:15px;line-height:1.4;margin-bottom:14px}
   .grid{display:grid;gap:10px;margin-bottom:14px}
   button{background:#0284c7;color:#fff;border:none;padding:14px;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer}
   button:active{transform:scale(.96)}
+  .btn-sm{padding:7px 10px;font-size:12px;border-radius:8px}
   .btn-ok{background:#16a34a}.btn-err{background:#dc2626}.btn-sec{background:#475569}.btn-warn{background:#ca8a04;color:#0f172a}
   input{width:100%;padding:12px;border-radius:10px;border:2px solid #38bdf8;background:#0f172a;color:#fff;font-size:16px;margin-bottom:14px;text-align:center}
   .log{font-size:13px;color:#94a3b8;max-height:100px;overflow-y:auto;background:#0f172a;padding:8px;border-radius:8px}
@@ -24,6 +26,7 @@
 <body>
 <div class="box" id="app"></div>
 <script>
+const PIN="404";
 const L=[
   {t:"Piano 1: Le Fondamenta",d:"Scegli i 4 interruttori (1-4) nell'ordine giusto. Ogni errore ti dice quanti sono nella posizione esatta!",type:"seq",len:4,ans:[2,0,3,1]},
   {t:"Piano 2: Bilanciamento",d:"Porta il peso esatto a 47 partendo da 0. Puoi usare solo +7 o -4.",type:"math",target:47,start:0,ops:[7,-4]},
@@ -34,12 +37,17 @@ const L=[
   {t:"Piano 7: Calibrazione Gru",d:"Raggiungi quota 100 partendo da 12. Mosse: +19, -8, +5.",type:"math",target:100,start:12,ops:[19,-8,5]},
   {t:"Piano 8: Collaudo Finale",d:"Ultima sfida! Trova la sequenza di 4 simboli (▲, ●, ■, ★).",type:"code",len:4,chars:["▲","●","■","★"],ans:["★","▲","■","●"]}
 ];
-let S=JSON.parse(localStorage.getItem("c404_v3")||"null")||{name:"",lvl:0,err:0,cur:[],val:0,logs:[],admin:false,taps:0};
-const save=()=>localStorage.setItem("c404_v3",JSON.stringify(S));
+let S=JSON.parse(localStorage.getItem("c404_v4")||"null")||{name:"",lvl:0,err:0,cur:[],val:0,logs:[],admin:false,askPin:false};
+const save=()=>localStorage.setItem("c404_v4",JSON.stringify(S));
 const app=document.getElementById("app");
-function tapTitle(){
-  S.taps=(S.taps||0)+1;
-  if(S.taps>=3){S.taps=0;S.admin=!S.admin;save();render();}
+function openCreator(){
+  if(S.admin){S.admin=false;S.askPin=false;save();render();return;}
+  S.askPin=!S.askPin;render();
+}
+function checkPin(){
+  const el=document.getElementById("pinInp");
+  if(el&&el.value.trim()===PIN){S.admin=true;S.askPin=false;save();render();}
+  else alert("Codice errato!");
 }
 function fail(txt){
   S.err++;S.logs.unshift("Tentativo #"+S.err+": "+txt);
@@ -53,7 +61,7 @@ function start(){
   if(v){S.name=v;save();render();}
 }
 function resetAll(){
-  localStorage.removeItem("c404_v3");S={name:"",lvl:0,err:0,cur:[],val:0,logs:[],admin:false,taps:0};render();
+  localStorage.removeItem("c404_v4");S={name:"",lvl:0,err:0,cur:[],val:0,logs:[],admin:false,askPin:false};render();
 }
 function actSeq(i){
   const lv=L[S.lvl];if(S.cur.indexOf(i)!==-1)return;S.cur.push(i);
@@ -83,18 +91,23 @@ function actGuess(){
   const lv=L[S.lvl];const el=document.getElementById("gs");const v=el?parseInt(el.value,10):NaN;
   if(isNaN(v))return;if(v===lv.ans)return win();fail(v<lv.ans?(v+" è troppo BASSO"):(v+" è troppo ALTO"));
 }
-function adminPanel(){
+function creatorBox(){
+  if(S.askPin){
+    return '<div class="admin"><h2 style="color:#facc15;font-size:17px">🔒 CODICE CREATORE</h2><input type="password" id="pinInp" placeholder="Inserisci codice..."><button class="btn-warn" style="width:100%" onclick="checkPin()">SBLOCCA</button></div>';
+  }
+  if(!S.admin)return "";
   const p=Math.min(S.lvl+1,L.length)+"/"+L.length;
-  return '<div class="admin"><h2 style="color:#facc15;font-size:18px">🛠️ ZONA CREATORE</h2><p style="font-size:13px;margin:6px 0">Giocatore: <b>'+(S.name||"Nessuno")+'</b> · Piano: <b>'+p+'</b> · Errori: <b>'+S.err+'</b></p><div class="grid" style="grid-template-columns:1fr 1fr;margin-bottom:8px"><button class="btn-warn" style="padding:10px;font-size:13px" onclick="if(S.lvl<L.length)win()">+1 Piano</button><button class="btn-ok" style="padding:10px;font-size:13px" onclick="S.lvl=L.length;save();render()">Vai a Fine</button></div><div class="grid" style="grid-template-columns:1fr 1fr;margin-bottom:0"><button class="btn-err" style="padding:10px;font-size:13px" onclick="resetAll()">Reset Totale</button><button class="btn-sec" style="padding:10px;font-size:13px" onclick="S.admin=false;save();render()">Chiudi</button></div></div>';
+  return '<div class="admin"><h2 style="color:#facc15;font-size:18px">🛠️ ZONA CREATORE</h2><p style="font-size:13px;margin:6px 0">Giocatore: <b>'+(S.name||"Nessuno")+'</b> · Piano: <b>'+p+'</b> · Errori: <b>'+S.err+'</b></p><div class="grid" style="grid-template-columns:1fr 1fr;margin-bottom:8px"><button class="btn-warn btn-sm" onclick="if(S.lvl<L.length)win()">+1 Piano</button><button class="btn-ok btn-sm" onclick="S.lvl=L.length;save();render()">Vai a Fine</button></div><div class="grid" style="grid-template-columns:1fr 1fr;margin-bottom:0"><button class="btn-err btn-sm" onclick="resetAll()">Reset Totale</button><button class="btn-sec btn-sm" onclick="S.admin=false;save();render()">Blocca</button></div></div>';
 }
 function render(){
-  const adm=S.admin?adminPanel():"";
+  const hdr='<div class="top"><span style="font-size:12px;color:#94a3b8">LAVORI IN CORSO</span><button class="btn-sec btn-sm" onclick="openCreator()">'+(S.admin?'🔓 Creatore':'🔒 Creatore')+'</button></div>';
+  const adm=creatorBox();
   if(!S.name){
-    app.innerHTML='<div><h1 onclick="tapTitle()">🏗️ CANTIERE 404</h1><div class="msg">Benvenuto nel tuo cantiere personale! Qui non vince chi fa zero errori, ma chi impara dai tentativi fino in cima.</div><input id="nm" placeholder="Scrivi il tuo nome..."><button style="width:100%" onclick="start()">INIZIA I LAVORI</button>'+adm+'</div>';
+    app.innerHTML='<div>'+hdr+'<h1>🏗️ CANTIERE 404</h1><div class="msg">Benvenuto nel tuo cantiere personale! Qui non vince chi fa zero errori, ma chi impara dai tentativi fino in cima.</div><input id="nm" placeholder="Scrivi il tuo nome..."><button style="width:100%" onclick="start()">INIZIA I LAVORI</button>'+adm+'</div>';
     return;
   }
   if(S.lvl>=L.length){
-    app.innerHTML='<div class="badge"><h2 onclick="tapTitle()">🏆 CANTIERE COMPLETATO!</h2><p>Costruttore: <b>'+S.name+'</b></p><p>Tentativi / errori utili: <b style="color:#facc15;font-size:22px">'+S.err+'</b></p><div class="msg" style="border:1px solid #38bdf8"><i>"Non sono sbagliato, sono in costruzione."</i></div><button class="btn-sec" style="width:100%" onclick="resetAll()">Ricomincia da capo</button></div>'+adm;
+    app.innerHTML='<div>'+hdr+'<div class="badge"><h2>🏆 CANTIERE COMPLETATO!</h2><p>Costruttore: <b>'+S.name+'</b></p><p>Tentativi / errori utili: <b style="color:#facc15;font-size:22px">'+S.err+'</b></p><div class="msg" style="border:1px solid #38bdf8"><i>"Non sono sbagliato, sono in costruzione."</i></div><button class="btn-sec" style="width:100%" onclick="resetAll()">Ricomincia da capo</button></div>'+adm+'</div>';
     return;
   }
   const lv=L[S.lvl];
@@ -125,7 +138,7 @@ function render(){
     ui='<input type="number" id="gs" placeholder="100 - 999"><button style="width:100%;margin-bottom:10px" onclick="actGuess()">VERIFICA CODICE</button>';
   }
   const logTxt=S.logs.length?S.logs.join("<br>"):"Diario errori vuoto: fai il primo tentativo!";
-  app.innerHTML='<div><div class="stats"><span onclick="tapTitle()">👷 '+S.name+'</span><span>Piano '+(S.lvl+1)+'/'+L.length+'</span><span>Errori: <b>'+S.err+'</b></span></div><h2>'+lv.t+'</h2><div class="msg">'+lv.d+'</div>'+ui+'<div class="log">'+logTxt+'</div>'+adm+'</div>';
+  app.innerHTML='<div>'+hdr+'<div class="stats"><span>👷 '+S.name+'</span><span>Piano '+(S.lvl+1)+'/'+L.length+'</span><span>Errori: <b>'+S.err+'</b></span></div><h2>'+lv.t+'</h2><div class="msg">'+lv.d+'</div>'+ui+'<div class="log">'+logTxt+'</div>'+adm+'</div>';
 }
 render();
 </script>

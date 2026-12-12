@@ -108,4 +108,26 @@ function render(){
   if(lv.type==="math"){
     ui='<h2 style="font-size:28px;color:#facc15">'+S.val+' / '+lv.target+'</h2><div class="grid" style="grid-template-columns:repeat('+lv.ops.length+',1fr)">';
     for(let i=0;i<lv.ops.length;i++){const o=lv.ops[i];ui+='<button onclick="actMath('+o+')">'+(o>0?'+'+o:o)+'</button>';}
-    ui+='</div><button class="btn-sec" style="width:100%;margin-bottom:
+    ui+='</div><button class="btn-sec" style="width:100%;margin-bottom:10px" onclick="S.val='+(lv.start||0)+';fail(\'Azzerato\')">Azzera</button>';
+  }
+  if(lv.type==="code"){
+    let slots=S.cur.join("");for(let k=S.cur.length;k<lv.len;k++)slots+="_";
+    ui='<div style="text-align:center;font-size:24px;letter-spacing:8px;margin-bottom:10px">'+slots+'</div><div class="grid" style="grid-template-columns:repeat('+lv.chars.length+',1fr)">';
+    for(let i=0;i<lv.chars.length;i++){ui+='<button onclick="actCode(\''+lv.chars[i]+'\')">'+lv.chars[i]+'</button>';}
+    ui+='</div>';
+  }
+  if(lv.type==="mine"){
+    ui='<div class="grid" style="grid-template-columns:repeat(4,1fr)">';
+    for(let i=0;i<lv.size;i++){const cls=S.cur.indexOf(i)!==-1?' class="btn-err"':'';ui+='<button'+cls+' onclick="actMine('+i+')">🧱</button>';}
+    ui+='</div>';
+  }
+  if(lv.type==="guess"){
+    ui='<input type="number" id="gs" placeholder="100 - 999"><button style="width:100%;margin-bottom:10px" onclick="actGuess()">VERIFICA CODICE</button>';
+  }
+  const logTxt=S.logs.length?S.logs.join("<br>"):"Diario errori vuoto: fai il primo tentativo!";
+  app.innerHTML='<div><div class="stats"><span onclick="tapTitle()">👷 '+S.name+'</span><span>Piano '+(S.lvl+1)+'/'+L.length+'</span><span>Errori: <b>'+S.err+'</b></span></div><h2>'+lv.t+'</h2><div class="msg">'+lv.d+'</div>'+ui+'<div class="log">'+logTxt+'</div>'+adm+'</div>';
+}
+render();
+</script>
+</body>
+</html>

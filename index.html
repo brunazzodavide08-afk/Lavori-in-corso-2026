@@ -9,60 +9,157 @@
   body{margin:0;background:#0f172a;color:#f8fafc;display:flex;justify-content:center;min-height:100vh;padding:15px}
   .box{width:100%;max-width:420px;background:#1e293b;border:2px solid #38bdf8;border-radius:16px;padding:20px;display:flex;flex-direction:column;justify-content:space-between}
   h1,h2{margin:0 0 10px;color:#38bdf8;text-align:center}
-  .stats{display:flex;justify-content:space-between;background:#0f172a;padding:10px;border-radius:10px;font-size:13px;margin-bottom:15px}
-  .msg{background:#334155;padding:12px;border-radius:10px;font-size:15px;line-height:1.4;margin-bottom:15px;min-height:65px}
-  .grid{display:grid;gap:10px;margin-bottom:15px}
-  button{background:#0284c7;color:#fff;border:none;padding:14px;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer;transition:.15s}
+  .stats{display:flex;justify-content:space-between;background:#0f172a;padding:10px;border-radius:10px;font-size:13px;margin-bottom:14px}
+  .msg{background:#334155;padding:12px;border-radius:10px;font-size:15px;line-height:1.4;margin-bottom:14px}
+  .grid{display:grid;gap:10px;margin-bottom:14px}
+  button{background:#0284c7;color:#fff;border:none;padding:14px;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer}
   button:active{transform:scale(.96)}
   .btn-ok{background:#16a34a}.btn-err{background:#dc2626}.btn-sec{background:#475569}
-  input{width:100%;padding:12px;border-radius:10px;border:2px solid #38bdf8;background:#0f172a;color:#fff;font-size:16px;margin-bottom:15px;text-align:center}
-  .log{font-size:13px;color:#94a3b8;max-height:90px;overflow-y:auto;background:#0f172a;padding:8px;border-radius:8px}
-  .badge{border:2px dashed #facc15;padding:15px;border-radius:12px;text-align:center;background:#0f172a}
-  .admin{margin-top:12px;text-align:center}
-  .admin button{padding:7px 12px;font-size:12px;background:#334155;color:#cbd5e1}
+  input{width:100%;padding:12px;border-radius:10px;border:2px solid #38bdf8;background:#0f172a;color:#fff;font-size:16px;margin-bottom:14px;text-align:center}
+  .log{font-size:13px;color:#94a3b8;max-height:100px;overflow-y:auto;background:#0f172a;padding:8px;border-radius:8px}
+  .badge{border:2px dashed #facc15;padding:16px;border-radius:12px;text-align:center;background:#0f172a}
 </style>
 </head>
 <body>
 <div class="box" id="app"></div>
 <script>
-const PIN="23235";
 const L=[
-  {t:"Piano 1: Le Fondamenta",d:"Accendi i 4 interruttori nell'ordine nascosto (1-4). Ogni errore ti dice quanti sono al posto giusto!",type:"seq",len:4,ans:[2,0,3,1]},
-  {t:"Piano 2: Bilanciamento",d:"Porta il peso esatto a 47 kg partendo da 0. Puoi solo aggiungere +7 o togliere -4.",type:"math",target:47,ops:[7,-4]},
-  {t:"Piano 3: Cavi Elettrici",d:"Trova la combinazione di 3 colori (R=Rosso, V=Verde, B=Blu). Sbagliando scopri gli indizi!",type:"code",len:3,chars:["R","V","B"],ans:["V","B","R"]},
-  {t:"Piano 4: Il Muro Portante",d:"Trova l'unico mattone difettoso nella griglia 4x4. Ricorda quali hai già provato!",type:"mine",size:16,ans:11},
-  {t:"Piano 5: Codice di Sicurezza",d:"Inserisci il numero segreto a 3 cifre. Il sistema ti dirà se è troppo alto o troppo basso.",type:"guess",ans:382},
-  {t:"Piano 6: Sequenza Inversa",d:"5 leve da attivare nell'ordine esatto (1-5). Usa gli errori per mappare il percorso!",type:"seq",len:5,ans:[4,1,3,0,2]},
-  {t:"Piano 7: Calibrazione Gru",d:"Raggiungi quota 100 metri partendo da 12. Mosse consentite: +19, -8, +5.",type:"math",target:100,start:12,ops:[19,-8,5]},
-  {t:"Piano 8: Collaudo Finale",d:"L'ultima prova! Indovina la sequenza finale di 4 simboli (▲, ●, ■, ★).",type:"code",len:4,chars:["▲","●","■","★"],ans:["★","▲","■","●"]}
+  {t:"Piano 1: Le Fondamenta",d:"Scegli i 4 interruttori (1-4) nell'ordine giusto. Ogni errore ti dice quanti sono nella posizione esatta!",type:"seq",len:4,ans:[2,0,3,1]},
+  {t:"Piano 2: Bilanciamento",d:"Porta il peso esatto a 47 partendo da 0. Puoi usare solo +7 o -4.",type:"math",target:47,start:0,ops:[7,-4]},
+  {t:"Piano 3: Cavi Elettrici",d:"Indovina la sequenza di 3 colori (R, V, B). Gli errori ti indicano quanti sono al posto giusto.",type:"code",len:3,chars:["R","V","B"],ans:["V","B","R"]},
+  {t:"Piano 4: Il Muro Portante",d:"Trova l'unico mattone difettoso nella griglia 4x4. Ricorda quelli già provati!",type:"mine",size:16,ans:11},
+  {t:"Piano 5: Codice Cassaforte",d:"Inserisci un numero da 100 a 999. Il sistema ti dirà se è troppo alto o troppo basso.",type:"guess",ans:382},
+  {t:"Piano 6: Leve del Cantiere",d:"Attiva le 5 leve (1-5) nell'ordine corretto. Usa gli errori come indizi!",type:"seq",len:5,ans:[4,1,3,0,2]},
+  {t:"Piano 7: Calibrazione Gru",d:"Raggiungi quota 100 partendo da 12. Mosse: +19, -8, +5.",type:"math",target:100,start:12,ops:[19,-8,5]},
+  {t:"Piano 8: Collaudo Finale",d:"Ultima sfida! Trova la sequenza di 4 simboli (▲, ●, ■, ★).",type:"code",len:4,chars:["▲","●","■","★"],ans:["★","▲","■","●"]}
 ];
-let S=JSON.parse(localStorage.getItem("c404"))||{name:"",lvl:0,err:0,cur:[],val:0,logs:[],adm:false};
-const save=()=>localStorage.setItem("c404",JSON.stringify(S));
+
+let S=JSON.parse(localStorage.getItem("c404_v2")||"null")||{name:"",lvl:0,err:0,cur:[],val:0,logs:[]};
+const save=()=>localStorage.setItem("c404_v2",JSON.stringify(S));
 const app=document.getElementById("app");
-function fail(txt){S.err++;S.logs.unshift(`Tentativo #${S.err}:${txt}`);if(S.logs.length>15)S.logs.pop();save();render();}
-function win(){S.lvl++;S.cur=[];S.val=L[S.lvl]?.start||0;S.logs=[];save();render();}
-function adminPanel(){
-  app.innerHTML=`<div><h2>🔐 ZONA ANIMATORE</h2><div class="msg">Giocatore: <b>${S.name||"Nessuno"}</b> · Piano attuale: <b>${Math.min(S.lvl+1,L.length)}/${L.length}</b> · Errori: <b>${S.err}</b></div><button class="btn-err" style="width:100%;margin-bottom:10px" onclick="wipeAll()">AZZERA TUTTO IL GIOCO</button><button class="btn-sec" style="width:100%" onclick="S.adm=false;save();render()">Torna al gioco</button></div>`;
+
+function fail(txt){
+  S.err++;
+  S.logs.unshift("Tentativo #"+S.err+": "+txt);
+  if(S.logs.length>15)S.logs.pop();
+  save();render();
 }
-function openAdmin(){const p=prompt("Inserisci PIN animatore:");if(p===PIN){S.adm=true;save();render();}else if(p!==null)alert("PIN errato");}
-function wipeAll(){localStorage.removeItem("c404");S={name:"",lvl:0,err:0,cur:[],val:0,logs:[],adm:false};render();}
+function win(){
+  S.lvl++;
+  S.cur=[];
+  S.val=(L[S.lvl]&&L[S.lvl].start)?L[S.lvl].start:0;
+  S.logs=[];
+  save();render();
+}
+function start(){
+  const inp=document.getElementById("nm");
+  const v=inp?inp.value.trim():"";
+  if(v){S.name=v;save();render();}
+}
+function resetAll(){
+  localStorage.removeItem("c404_v2");
+  S={name:"",lvl:0,err:0,cur:[],val:0,logs:[]};
+  render();
+}
+function actSeq(i){
+  const lv=L[S.lvl];
+  if(S.cur.indexOf(i)!==-1)return;
+  S.cur.push(i);
+  if(S.cur.length===lv.len){
+    let ok=0;
+    for(let k=0;k<lv.len;k++)if(S.cur[k]===lv.ans[k])ok++;
+    if(ok===lv.len)return win();
+    S.cur=[];
+    fail("Sequenza errata: "+ok+" su "+lv.len+" nella posizione giusta.");
+  }else render();
+}
+function actMath(o){
+  const lv=L[S.lvl];
+  S.val+=o;
+  if(S.val===lv.target)return win();
+  if(S.val>lv.target+20||S.val<-15){
+    S.val=lv.start||0;
+    fail("Sovraccarico! Valore riportato a "+S.val+".");
+  }else{S.err++;save();render();}
+}
+function actCode(c){
+  const lv=L[S.lvl];
+  S.cur.push(c);
+  if(S.cur.length===lv.len){
+    let ok=0;
+    for(let k=0;k<lv.len;k++)if(S.cur[k]===lv.ans[k])ok++;
+    if(ok===lv.len)return win();
+    const tried=S.cur.join(" ");
+    S.cur=[];
+    fail("Codice ["+tried+"] errato: "+ok+" al posto giusto.");
+  }else render();
+}
+function actMine(i){
+  const lv=L[S.lvl];
+  if(i===lv.ans)return win();
+  if(S.cur.indexOf(i)===-1)S.cur.push(i);
+  fail("Mattone #"+(i+1)+" ok, non era quello difettoso.");
+}
+function actGuess(){
+  const lv=L[S.lvl];
+  const el=document.getElementById("gs");
+  const v=el?parseInt(el.value,10):NaN;
+  if(isNaN(v))return;
+  if(v===lv.ans)return win();
+  fail(v<lv.ans?(v+" è troppo BASSO"):(v+" è troppo ALTO"));
+}
 function render(){
-  if(S.adm)return adminPanel();
-  const admBtn=`<div class="admin"><button onclick="openAdmin()">🔒 Zona Animatore</button></div>`;
   if(!S.name){
-    app.innerHTML=`<div><h1>🏗️ CANTIERE 404</h1><div class="msg">Benvenuto nel tuo cantiere personale! Qui non vince chi fa zero errori, ma chi usa gli sbagli per costruire fino in cima.</div><input id="nm" placeholder="Scrivi il tuo nome..."><button style="width:100%" onclick="start()">INIZIA I LAVORI</button>${admBtn}</div>`;
+    app.innerHTML='<div><h1>🏗️ CANTIERE 404</h1><div class="msg">Benvenuto nel tuo cantiere personale! Qui non vince chi fa zero errori, ma chi impara dai tentativi fino in cima.</div><input id="nm" placeholder="Scrivi il tuo nome..."><button style="width:100%" onclick="start()">INIZIA I LAVORI</button></div>';
     return;
   }
   if(S.lvl>=L.length){
-    app.innerHTML=`<div class="badge"><h2>🏆 CANTIERE COMPLETATO!</h2><p>Costruttore: <b>${S.name}</b></p><p>Errori trasformati in soluzioni: <b style="color:#facc15;font-size:22px">${S.err}</b></p><div class="msg" style="border:1px solid #38bdf8"><i>"Non sono sbagliato, sono in costruzione."</i></div><button class="btn-sec" onclick="wipeAll()">Ricomincia da capo</button>${admBtn}</div>`;
+    app.innerHTML='<div class="badge"><h2>🏆 CANTIERE COMPLETATO!</h2><p>Costruttore: <b>'+S.name+'</b></p><p>Tentativi / errori utili: <b style="color:#facc15;font-size:22px">'+S.err+'</b></p><div class="msg" style="border:1px solid #38bdf8"><i>"Non sono sbagliato, sono in costruzione."</i></div><button class="btn-sec" style="width:100%" onclick="resetAll()">Ricomincia da capo</button></div>';
     return;
   }
   const lv=L[S.lvl];
   if(lv.type==="math"&&S.val===0&&S.logs.length===0&&lv.start)S.val=lv.start;
   let ui="";
-  if(lv.type==="seq")ui=`<div class="grid" style="grid-template-columns:repeat(${lv.len},1fr)">`+Array.from({length:lv.len},(_,i)=>`<button class="${S.cur.includes(i)?'btn-ok':''}" onclick="actSeq(${i})">${i+1}</button>`).join("")+`</div>`;
-  if(lv.type==="math")ui=`<h2 style="font-size:28px;color:#facc15">${S.val} /${lv.target}</h2><div class="grid" style="grid-template-columns:repeat(${lv.ops.length},1fr)">`+lv.ops.map(o=>`<button onclick="actMath(${o})">${o>0?'+'+o:o}</button>`).join("")+`</div><button class="btn-sec" style="width:100%;margin-bottom:10px" onclick="S.val=${lv.start||0};fail('Azzerato')">Azzera</button>`;
-  if(lv.type==="code")ui=`<div style="text-align:center;font-size:24px;letter-spacing:8px;margin-bottom:10px">${S.cur.join("")}${"_".repeat(lv.len-S.cur.length)}</div><div class="grid" style="grid-template-columns:repeat(${lv.chars.length},1fr)">`+lv.chars.map(c=>`<button onclick="actCode('${c}')">${c}</button>`).join("")+`</div>`;
-  if(lv.type==="mine")ui=`<div class="grid" style="grid-template-columns:repeat(4,1fr)">`+Array.from({length:lv.size},(_,i)=>`<button class="${S.cur.includes(i)?'btn-err':''}" onclick="actMine(${i})">🧱</button>`).join("")+`</div>`;
-  if(lv.type==="guess")ui=`<input type="number" id="gs" placeholder="000 - 999"><button style="width:100%;margin-bottom:10px" onclick="actGuess()">VERIFICA CODICE</button>`;
-  app.innerHTML=`<div><div class="stats"><span>👷 ${S.name
+  if(lv.type==="seq"){
+    ui='<div class="grid" style="grid-template-columns:repeat('+lv.len+',1fr)">';
+    for(let i=0;i<lv.len;i++){
+      const cls=S.cur.indexOf(i)!==-1?' class="btn-ok"':'';
+      ui+='<button'+cls+' onclick="actSeq('+i+')">'+(i+1)+'</button>';
+    }
+    ui+='</div>';
+  }
+  if(lv.type==="math"){
+    ui='<h2 style="font-size:28px;color:#facc15">'+S.val+' / '+lv.target+'</h2><div class="grid" style="grid-template-columns:repeat('+lv.ops.length+',1fr)">';
+    for(let i=0;i<lv.ops.length;i++){
+      const o=lv.ops[i];
+      ui+='<button onclick="actMath('+o+')">'+(o>0?'+'+o:o)+'</button>';
+    }
+    ui+='</div><button class="btn-sec" style="width:100%;margin-bottom:10px" onclick="S.val='+(lv.start||0)+';fail(\'Azzerato\')">Azzera</button>';
+  }
+  if(lv.type==="code"){
+    let slots=S.cur.join("");
+    for(let k=S.cur.length;k<lv.len;k++)slots+="_";
+    ui='<div style="text-align:center;font-size:24px;letter-spacing:8px;margin-bottom:10px">'+slots+'</div><div class="grid" style="grid-template-columns:repeat('+lv.chars.length+',1fr)">';
+    for(let i=0;i<lv.chars.length;i++){
+      ui+='<button onclick="actCode(\''+lv.chars[i]+'\')">'+lv.chars[i]+'</button>';
+    }
+    ui+='</div>';
+  }
+  if(lv.type==="mine"){
+    ui='<div class="grid" style="grid-template-columns:repeat(4,1fr)">';
+    for(let i=0;i<lv.size;i++){
+      const cls=S.cur.indexOf(i)!==-1?' class="btn-err"':'';
+      ui+='<button'+cls+' onclick="actMine('+i+')">🧱</button>';
+    }
+    ui+='</div>';
+  }
+  if(lv.type==="guess"){
+    ui='<input type="number" id="gs" placeholder="100 - 999"><button style="width:100%;margin-bottom:10px" onclick="actGuess()">VERIFICA CODICE</button>';
+  }
+  const logTxt=S.logs.length?S.logs.join("<br>"):"Diario errori vuoto: fai il primo tentativo!";
+  app.innerHTML='<div><div class="stats"><span>👷 '+S.name+'</span><span>Piano '+(S.lvl+1)+'/'+L.length+'</span><span>Errori: <b>'+S.err+'</b></span></div><h2>'+lv.t+'</h2><div class="msg">'+lv.d+'</div>'+ui+'<div class="log">'+logTxt+'</div></div>';
+}
+render();
+</script>
+</body>
+</html>
